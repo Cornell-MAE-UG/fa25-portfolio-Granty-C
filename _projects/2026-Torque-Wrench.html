@@ -23,7 +23,9 @@ imagealt: CAD drawing of the curved scale and pointer on the indicating wrench
   .wrench-study .figure-pair figure { margin-bottom: 1rem; }
   .wrench-study .figure-pair figcaption { border-top: 1px solid var(--line); }
   .wrench-study .section h3.subhead { margin-top: 1.35rem; }
-  .wrench-study .properties { max-width: none; }
+  .wrench-study .properties { display: flex; align-items: baseline; gap: clamp(.3rem, .7vw, 1rem); max-width: none; overflow-x: auto; padding-block: .12rem .25rem; font: .95rem/1.6 system-ui, sans-serif; white-space: nowrap; scrollbar-width: thin; }
+  .wrench-study .properties > * { flex: none; }
+  .wrench-study .properties:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
   .wrench-study .status-note { max-width: none; }
   .wrench-study .instrument { position: relative; }
   .wrench-study .instrument > img, .wrench-study .instrument > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -54,28 +56,30 @@ imagealt: CAD drawing of the curved scale and pointer on the indicating wrench
   <dl class="spec-strip">
     <div><dt>Rated torque</dt><dd>±600 in·lbf</dd></div>
     <div><dt>Square drive</dt><dd>3/8 in</dd></div>
-    <div><dt>Design life</dt><dd>100,000 cycles</dd></div>
+    <div><dt>Required design life</dt><dd>100,000 cycles</dd></div>
   </dl>
   <nav class="study-nav" aria-label="On this project page"><a href="#baseline">Baseline</a><a href="#redesign">CAD &amp; material</a><a href="#simulation">FEM results</a><a href="#safety">Safety factors</a><a href="#cost">Cost &amp; manufacture</a><a href="#reflection">Reflection</a><a href="#project-files">Files</a></nav>
 
   <section class="section" id="baseline">
     <h2>Baseline calculations</h2>
-    <p>I modeled the course’s M42 steel wrench as a cantilever with an end load. The lever arm L is 16.0 in, thickness b is 0.500 in, bending width h is 0.450 in, and elastic modulus E is 32.0 × 10⁶ psi.</p>
+    <p>For the hand calculation, I treated the M42 steel handle as a cantilever with an end load. The lever arm L is 16.0 in, thickness b is 0.500 in, bending width h is 0.450 in, and elastic modulus E is 32.0 × 10⁶ psi.</p>
     <div class="formula worked-math" aria-label="Cantilever calculations at 600 inch-pounds">
       <div><span class="math-label">End force</span>F = T/L = 600/16.0 = <strong>37.50 lbf</strong></div>
       <div><span class="math-label">Second moment of area</span>I = bh³/12 = 0.500(0.450)³/12 = <strong>0.00379688 in⁴</strong></div>
       <div><span class="math-label">Outer-fiber bending stress</span>σ = T(h/2)/I<span class="calculation-step">= 600(0.225)/0.00379688 = 35,556 psi = <strong>35.56 ksi</strong></span></div>
       <div><span class="math-label">Load-point deflection</span>δ = FL³/(3EI)<span class="calculation-step">= 37.50(16.0)³ / [3(32.0 × 10⁶)(0.00379688)] = <strong>0.4214 in</strong></span></div>
     </div>
+    <p>In Ansys Mechanical, I used the instructor’s baseline CAD and the 5,656-node lecture mesh. I fixed the eight side faces of the upper 0.400 in of the drive and applied 37.50 lbf across the end face in the X direction.</p>
     <div class="table-wrap"><table aria-label="Baseline hand and finite element results"><thead><tr><th scope="col">At +600 in·lbf</th><th scope="col">Hand</th><th scope="col">Ansys FEM</th></tr></thead><tbody>
-      <tr><th scope="row">Maximum tensile normal stress (σ₁)</th><td>35.56 ksi</td><td>113.40 ksi</td></tr>
-      <tr><th scope="row">Load-point deflection</th><td>0.4214 in</td><td>0.4688 in</td></tr>
+      <tr><th scope="row">Maximum tensile stress along the handle (σ<sub>zz</sub>)</th><td>35.56 ksi</td><td><strong>67.17 ksi</strong></td></tr>
+      <tr><th scope="row">Lateral deflection at the load point</th><td>0.4214 in</td><td><strong>0.4667 in</strong></td></tr>
     </tbody></table></div>
     <div class="columns comparison">
-      <p><strong>Why stress differs.</strong> In Ansys I fixed the upper 0.400 in of the drive and loaded the end face. Stress concentrates at the fixed edge, giving 113.40/35.56 = <strong>3.19 times</strong> the nominal beam stress.</p>
-      <p><strong>Why deflection differs.</strong> The head and exposed drive can rotate in the solid model. That adds 0.4688 − 0.4214 = <strong>0.0474 in</strong> of travel (11.2%) compared with the hand model’s perfectly fixed root.</p>
+      <p><strong>Why stress differs.</strong> Beam theory gives the nominal bending stress in the rectangular handle. In the 3D model, the stress concentrates where the handle meets the square drive. The peak is 67.17/35.56 = <strong>1.89 times</strong> the hand estimate.</p>
+      <p><strong>Why deflection differs.</strong> The hand calculation holds the beam root still. In the 3D model, the exposed drive flexes and lets the handle rotate. The extra travel is 0.46674 − 0.42140 = <strong>0.04534 in</strong>, or 10.8%.</p>
     </div>
-    <h3>Baseline safety factors</h3>
+    <p class="small"><strong>Mesh check.</strong> Refining the mesh to 21,366 nodes raised the peak axial stress to 75.12 ksi. The load-point deflection changed by less than 0.001 in, to 0.4675 in.</p>
+    <h3>Baseline hand safety factors</h3>
     <div class="table-wrap"><table aria-label="Baseline hand safety factors"><thead><tr><th scope="col">Failure mode</th><th scope="col">Hand calculation</th><th scope="col">Minimum</th></tr></thead><tbody>
       <tr><th scope="row">Brittle strength</th><td>370 / 35.56 = <strong>10.41</strong></td><td>2.00</td></tr>
       <tr><th scope="row">Fracture, 0.040 in edge crack</th><td>15 / [1.12(35.56)√(π × 0.040)] = <strong class="miss">1.06</strong></td><td>2.00</td></tr>
@@ -92,8 +96,8 @@ imagealt: CAD drawing of the curved scale and pointer on the indicating wrench
     </div>
     <p class="small"><a href="{{ w }}/wrench-drawings.pdf">Full-size CAD drawings (PDF)</a> · <a href="#assembly">View the 3D assembly</a></p>
     <h3 class="subhead">Custom 465 stainless steel · H950</h3>
-    <p>I chose H950 for its fracture toughness of <strong>61.4 ksi√in</strong>. At the same stress and crack size, that gives 61.4/15 = <strong>4.09 times</strong> the fracture margin of M42. Changing the steel alone brought the original grip travel to only 0.470 in, so I also changed the section.</p>
-    <p class="properties"><strong>Material inputs.</strong> E = 28.7 Mpsi, ν = 0.28, yield = 220 ksi, and ultimate = 240 ksi. The fatigue strength is 124 ksi at 100,000 fully reversed cycles (R = −1).</p>
+    <p>I chose H950 for its fracture toughness of <strong>61.4 ksi√in</strong>. At the same stress and crack size, that gives 61.4/15 = <strong>4.09 times</strong> the fracture margin of M42. With the original dimensions, the hand calculation predicted just 0.470 in of grip travel in H950, short of the 1.00 in target.</p>
+    <div class="properties" role="region" aria-labelledby="material-inputs-label" tabindex="0"><strong id="material-inputs-label">Material inputs</strong> <span>E = 28.7 Mpsi</span> <span>ν = 0.28</span> <span>Yield 220 ksi</span> <span>Ultimate 240 ksi</span> <span>Fatigue 124 ksi (10⁵ cycles, R = −1)</span></div>
     <h3 class="subhead">Sizing the flexure by hand</h3>
     <p>For a rectangular beam at fixed torque, σ = 6T/(bh²) and δ = 4TL²/(Ebh³). Narrowing the beam increases travel faster than stress. When I narrowed the beam to 0.300 in, I calculated nearly 3 in of grip travel at full torque. That was more travel than I needed, and the fracture safety factor had dropped to 1.93. I widened the beam to 0.360 in to get back above the required 2.00 while keeping at least an inch of travel.</p>
     <p>For the final profile I used the local section inertia I(x) and bending moment M(x) from the distributed grip load. Integrating curvature to the grip center at x = 22 in gives the deflection.</p>
