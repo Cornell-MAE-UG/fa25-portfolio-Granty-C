@@ -69,7 +69,7 @@ imagealt: CAD drawing of the curved scale and pointer on the indicating wrench
       <div><span class="math-label">Outer-fiber bending stress</span>σ = T(h/2)/I<span class="calculation-step">= 600(0.225)/0.00379688 = 35,556 psi = <strong>35.56 ksi</strong></span></div>
       <div><span class="math-label">Load-point deflection</span>δ = FL³/(3EI)<span class="calculation-step">= 37.50(16.0)³ / [3(32.0 × 10⁶)(0.00379688)] = <strong>0.4214 in</strong></span></div>
     </div>
-    <p>In Ansys Mechanical, I used the instructor’s baseline CAD and the 5,656-node lecture mesh. I fixed the eight side faces of the upper 0.400 in of the drive and applied 37.50 lbf across the end face in the X direction.</p>
+    <p>In Ansys Mechanical, I used the baseline CAD and the 5,656-node lecture mesh. I fixed the eight side faces of the upper 0.400 in of the drive and applied 37.50 lbf across the end face in the X direction.</p>
     <div class="table-wrap"><table aria-label="Baseline hand and finite element results"><thead><tr><th scope="col">At +600 in·lbf</th><th scope="col">Hand</th><th scope="col">Ansys FEM</th></tr></thead><tbody>
       <tr><th scope="row">Maximum tensile stress along the handle (σ<sub>zz</sub>)</th><td>35.56 ksi</td><td><strong>67.17 ksi</strong></td></tr>
       <tr><th scope="row">Lateral deflection at the load point</th><td>0.4214 in</td><td><strong>0.4667 in</strong></td></tr>
@@ -156,13 +156,12 @@ imagealt: CAD drawing of the curved scale and pointer on the indicating wrench
       <h3>Curved scale</h3><p>Drag the slider to see the head-mounted pointer move across the handle’s scale.</p>
       <div class="lab-stage">
         <div class="instrument" role="img" aria-label="Simulated pointer on the graduated CAD scale. The numerical reading is shown alongside."><img class="gauge-face" width="500" height="1040" src="{{ w }}/scale-face.svg" alt=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 1040" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-    <line data-straight-line x1="237.5" y1="222" x2="237.5" y2="818" stroke="#ffac60" stroke-width="4" stroke-dasharray="11 9" visibility="hidden"/>
     <polygon data-pointer-tube fill="#96aaa9" stroke="#344b4b" stroke-width="2.5"/>
     <polygon data-pointer-tip fill="#f2863f" stroke="#70381d" stroke-width="2.5" stroke-linejoin="round"/>
     </svg><script type="application/json" data-positions>[[-600.0,75.7286673,790.586813,205.0298154,804.0452714,-1.1361811,0.1298807],[-550.0,80.793929,768.304521,210.2066229,780.6449778,-1.0425799,0.1091735],[-500.0,85.4218212,745.9527527,214.9363883,757.1742855,-0.9486971,0.0902544],[-450.0,89.6115032,723.5377908,219.2182635,733.6395608,-0.8545582,0.0731269],[-400.0,93.3622139,701.0659273,223.0514805,710.0471797,-0.7601887,0.0577941],[-350.0,96.6732724,678.5434629,226.4353521,686.4035266,-0.6656141,0.0442586],[-300.0,99.5440772,655.9767059,229.3692716,662.7149936,-0.57086,0.0325229],[-250.0,101.9741072,633.3719712,231.852713,638.9879796,-0.4759519,0.0225891],[-200.0,103.9629213,610.7355794,233.8852313,615.228889,-0.3809156,0.0144591],[-150.0,105.5101584,588.0738558,235.466462,591.4441313,-0.2857765,0.0081342],[-100.0,106.6155376,565.3931298,236.5961219,567.6401195,-0.1905605,0.0036155],[-50.0,107.2788583,542.6997332,237.2740084,543.8232698,-0.0952931,0.000904],[0.0,107.5,520.0,237.5,520.0,-0.0,0.0],[50.0,107.2791502,497.3002658,237.2742957,496.1767297,0.0952931,0.0009028],[100.0,106.6166706,474.606851,236.5972456,472.3598627,0.1905605,0.003611],[150.0,105.5126813,451.9260739,235.4689705,448.5558017,0.2857768,0.0081241],[200.0,103.967382,429.2642511,233.8896723,424.7709472,0.3809162,0.0144413],[250.0,101.9810527,406.6276964,231.8596333,401.0116968,0.4759532,0.0225615],[300.0,99.5540529,384.0227197,229.3792164,377.2844445,0.5708622,0.0324831],[350.0,96.6868224,361.4556261,226.4488652,353.5955794,0.6656177,0.0442045],[400.0,93.3798802,338.9327153,223.0691038,329.951485,0.7601941,0.0577236],[450.0,89.6338256,316.4602801,219.2405366,306.3585381,0.8545658,0.0730379],[500.0,85.4493371,294.0446058,214.9638484,282.8231076,0.9487076,0.0901446],[550.0,80.8271729,271.6919693,210.2398042,259.3515544,1.0425938,0.1090408],[600.0,75.7681705,249.408638,205.0692494,235.9502293,1.1361991,0.129723]]</script></div>
         <div class="lab-panel"><div class="lab-controls"><label for="torque-input">Applied torque <output for="torque-input" data-torque>+300 in·lbf</output></label><input id="torque-input" type="range" min="-600" max="600" value="300" step="10"><button class="zero" type="button" data-zero>Unload</button></div>
         <dl class="readings"><div><dt>Hand force</dt><dd data-force>+13.64 lbf</dd></div><div><dt>Grip travel from head</dt><dd data-grip>+0.727 in</dd></div><div><dt>Across the scale</dt><dd data-throw>+0.571 in</dd></div><div><dt>Setback toward head</dt><dd data-setback>—</dd></div></dl>
-        <label class="reference-toggle"><input type="checkbox" data-guide> Show straight reference line</label></div>
+        </div>
       </div>
     </div>
     <figure class="fig" id="assembly">
@@ -187,4 +186,4 @@ imagealt: CAD drawing of the curved scale and pointer on the indicating wrench
     <a class="back" href="{{ '/projects/' | relative_url }}">Back to projects</a>
   </section>
 </article>
-<script defer src="{{ w }}/instrument.js"></script>
+<script defer src="{{ w }}/instrument.js?v=2"></script>
