@@ -9,8 +9,6 @@
   const setbackOut = lab.querySelector('[data-setback]');
   const tube = lab.querySelector('[data-pointer-tube]');
   const tip = lab.querySelector('[data-pointer-tip]');
-  const guide = lab.querySelector('[data-straight-line]');
-  const guideControl = lab.querySelector('[data-guide]');
   const marks = JSON.parse(lab.querySelector('[data-positions]').textContent);
   const signed = (v, decimals) => (v < 0 ? '−' : v > 0 ? '+' : '') + Math.abs(v).toFixed(decimals);
 
@@ -46,9 +44,6 @@
     drawPointer(baseX,baseY,tipX,tipY);
   }
   slider.addEventListener('input',update);
-  guideControl.addEventListener('change',()=>{
-    guide.setAttribute('visibility',guideControl.checked?'visible':'hidden');
-  });
   lab.querySelector('[data-zero]').addEventListener('click',()=>{slider.value='0';update();});
   update();
 
