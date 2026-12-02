@@ -23,7 +23,6 @@ image: /assets/suspension/cover.webp
   .qcar .q-report-equation { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .6rem; border: 1px solid #dce8e1; background: #edf3ee; padding: .72rem .85rem; margin: .8rem 0 1rem; border-radius: 7px; scroll-margin-top: 1.25rem; }
   .qcar .q-equation-formulas { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; justify-content: safe center; gap: .35rem 1.55rem; overflow-x: auto; overflow-y: hidden; padding: .26rem .1rem; }
   .qcar .q-equation-formulas math { margin: 0; font-size: 1.08rem; flex: 0 0 auto; }
-  .qcar .q-equation-formulas .q-narrow-math { display: none; }
   .qcar .q-equation-number { font-size: .87rem; color: var(--q-muted); font-variant-numeric: tabular-nums; }
   .qcar .q-report-table-figure { margin: .95rem 0 1.3rem; scroll-margin-top: 1.25rem; }
   .qcar .q-report-table-figure figcaption { font-size: .9rem; color: var(--q-muted); padding: .1rem 0 .5rem; }
@@ -49,9 +48,9 @@ image: /assets/suspension/cover.webp
     .qcar .q-report-table :is(th, td) { padding: .55rem .42rem; font-size: .88rem; }
     .qcar .q-report-table.q-baseline-table :is(th, td):first-child { width: 48%; }
   }
-  @media (max-width: 425px) {
-    .qcar .q-equation-formulas .q-wide-math { display: none; }
-    .qcar .q-equation-formulas .q-narrow-math { display: block; }
+  .qcar :is([data-contact], [data-spectrum-contact]):not([data-invalid="true"]) { display: none; }
+  @media (min-width: 1051px) {
+    .qcar .q-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 </style>
 
@@ -61,7 +60,7 @@ image: /assets/suspension/cover.webp
       <p class="q-course">MAE 3260 · System Dynamics · Fall&nbsp;2026</p>
       <h1>Quarter-car suspension</h1>
       <p class="q-project-title">Life Has Its Ups and Downs.<br>So Does Your Car.</p>
-      <p>A report on how coil and sealed air springs affect ride comfort, suspension travel, and tire contact.</p>
+      <p>A report on how coil and sealed air springs affect ride comfort, suspension travel, and tire load.</p>
       <div class="q-hero-actions">
         <a class="q-button q-primary" href="#abstract">Read the report</a>
         <a href="#simulator">Run the bump</a>
@@ -85,25 +84,25 @@ image: /assets/suspension/cover.webp
     <div class="q-report-intro">
       <div>
         <h2>Abstract</h2>
-        <p class="q-report-copy">We compared a coil spring and a sealed air spring in a model of one corner of a car. We modeled the body and wheel masses separately, linearized the air spring at ride height, and compared the two systems with Bode plots and Python simulations. On a 50&nbsp;mm bump crossed in 0.20&nbsp;s, air lowered RMS body acceleration from 1.113 to 1.009&nbsp;m/s² and settled 0.42&nbsp;s sooner. It also used 1.27&nbsp;mm more suspension travel and lowered minimum tire load by 0.151&nbsp;kN. Spring settings and road frequency changed the tradeoff.</p>
+        <p class="q-report-copy">We compared coil and sealed air springs to see how suspension choice affects ride comfort. We modeled one corner of a car, linearized the air spring at ride height, and compared the two setups with Bode plots and Python bump simulations. On a 50 mm bump, the air spring lowered RMS body acceleration from 1.113 to 1.009 m/s² and shortened settling time from 2.80 to 2.38 s. It used 1.27 mm more suspension travel. We also tested how spring rate and damping affect the response.</p>
       </div>
       <div>
         <h3>My contribution</h3>
-        <p>I focused on Python simulation, comparing the body and tire responses, and making the result interactive. Our group also developed the coil model and the air spring linearization.</p>
+        <p>I simulated both suspensions in Python and compared their bump responses. The baseline air spring lowered RMS body acceleration and settled sooner.</p>
         <h3>MAE 3260 methods</h3>
-        <p>Force balances and state space, Taylor linearization, transfer functions and Bode plots, and time-domain simulation with parameter sweeps.</p>
+        <p>Equations of motion and state-space modeling, operating-point linearization, Bode plots, and time-domain simulation with parameter sweeps.</p>
       </div>
     </div>
   </section>
 
   <section class="q-section" id="model">
-    <div class="q-section-title"><h2>1 Mechanical model</h2></div>
-    <p class="q-report-copy">Week 6F used a single mass to study a suspension spring and damper in parallel <a class="q-inline-ref" href="#ref-1">[1]</a>. We added a separate wheel mass and tire spring so we could study tire unloading and wheel hop alongside body motion.</p>
+    <div class="q-section-title"><h2>1 Mechanical Model</h2></div>
+    <p class="q-report-copy">A softer suspension can reduce the vertical motion of the car body but allow more wheel movement. In Week 6F, we modeled a suspension system using a single mass with a spring and damper in parallel <a class="q-inline-ref" href="#ref-1">[1]</a>. We expanded this model by adding a separate wheel mass and tire spring to analyze the motion of both the car body and the wheel. The sprung mass is the share of the vehicle supported by the suspension at that corner. The unsprung mass includes the wheel, tire, and other parts that move with the wheel.</p>
     <figure class="q-figure q-report-figure" id="fig-1">
-      <a href="{{ car }}/schematic.webp" aria-label="Open Figure 1 at full size"><img loading="lazy" src="{{ car }}/schematic.webp" width="1666" height="698" alt="Sprung and unsprung masses joined by a suspension spring and damper. A tire spring connects the unsprung mass to the road."></a>
-      <figcaption><strong>Figure 1.</strong> Two-degree-of-freedom quarter car. The suspension element represents either the coil or the sealed air spring.</figcaption>
+      <a href="{{ car }}/schematic.webp" aria-label="Open Figure 1 at full size"><img loading="lazy" src="{{ car }}/schematic.webp" width="1666" height="698" alt="Body and wheel masses connected by a spring and damper. A tire spring connects the wheel to the road. Displacement arrows point upward."></a>
+      <figcaption><strong>Figure 1.</strong> Two-degree-of-freedom quarter-car model. The suspension spring represents either the coil or the sealed air chamber.</figcaption>
     </figure>
-    <p class="q-report-copy">Body displacement <i>z</i><sub>s</sub>, wheel displacement <i>z</i><sub>u</sub>, and road height <i>r</i> are positive upward from static equilibrium. Positive compression <i>q</i> means the wheel has moved upward relative to the body. Gravity and spring preload cancel in the incremental force balances.</p>
+    <p class="q-report-copy">As shown in <a href="#fig-1">Fig. 1</a>, the body displacement (z<sub>s</sub>), wheel displacement (z<sub>u</sub>), and road height (r) are defined as positive in the upward direction. The suspension compression (q) is positive when the wheel moves upward relative to the body. Since the system is modeled relative to static equilibrium, gravity and the initial spring force cancel out in the force balance equations.</p>
     <div class="q-report-equation" id="eq-1">
       <div class="q-equation-formulas">
         <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
@@ -192,10 +191,10 @@ image: /assets/suspension/cover.webp
       </div>
       <span class="q-equation-number">(2)</span>
     </div>
-    <p class="q-report-copy">A positive suspension force <i>F</i> acts upward on the body and downward on the wheel. The tire is linear. The two models share the same masses, tire rate, and baseline damping.</p>
+    <p class="q-report-copy">A positive suspension force acts upward on the body and downward on the wheel. The tire is a linear spring. Raising the road while holding the wheel fixed increases the tire force. We kept the masses, tire, and nominal damping the same for both suspension models.</p>
     <figure class="q-report-table-figure" id="table-1">
       <figcaption id="table-1-caption">Table 1. Common vehicle parameters and baseline coil rate <a class="q-inline-ref" href="#ref-2">[2]</a></figcaption>
-      <div class="q-report-table-box" role="region" aria-labelledby="table-1-caption" tabindex="0">
+      <div class="q-report-table-box" role="region" tabindex="0" aria-labelledby="table-1-caption">
         <table class="q-report-table q-wide-table" aria-labelledby="table-1-caption">
           <thead>
             <tr>
@@ -206,8 +205,8 @@ image: /assets/suspension/cover.webp
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Sprung mass mₛ</th><td>300 kg</td><td>Unsprung mass mᵤ</td><td>60 kg</td></tr>
-            <tr><th scope="row">Coil rate k</th><td>16.00 kN/m</td><td>Tire rate kₜ</td><td>190.0 kN/m</td></tr>
+            <tr><th scope="row">Sprung mass m<sub>s</sub></th><td>300 kg</td><td>Unsprung mass m<sub>u</sub></td><td>60 kg</td></tr>
+            <tr><th scope="row">Coil rate k</th><td>16.00 kN/m</td><td>Tire rate k<sub>t</sub></td><td>190.0 kN/m</td></tr>
             <tr><th scope="row">Damping coefficient c</th><td>1,000 N·s/m</td><td>Gravity g</td><td>9.81 m/s²</td></tr>
           </tbody>
         </table>
@@ -216,8 +215,8 @@ image: /assets/suspension/cover.webp
   </section>
 
   <section class="q-section" id="state-space">
-    <div class="q-section-title"><h2>2 State space and transfer functions</h2></div>
-    <p class="q-report-copy">The four states are the two displacements and velocities <a class="q-inline-ref" href="#ref-3">[3]</a>. Road height is the input. The outputs are body displacement, body acceleration, suspension compression, and incremental tire load.</p>
+    <div class="q-section-title"><h2>2 State-Space Model</h2></div>
+    <p class="q-report-copy">We defined our four states as the two positions and two velocities of the car body and wheel <a class="q-inline-ref" href="#ref-3">[3]</a>. The outputs are body displacement, body acceleration, suspension compression, and change in tire load. The input to the system is the road height, u(t) = r(t). The D matrix accounts for how changes in road height directly affect the tire force.</p>
     <div class="q-report-equation" id="eq-3">
       <div class="q-equation-formulas">
         <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
@@ -278,7 +277,7 @@ image: /assets/suspension/cover.webp
             <mi>x</mi>
             <mo>+</mo>
             <mi>B</mi>
-            <mi>r</mi>
+            <mi>u</mi>
           </mrow>
         </math>
       </div>
@@ -515,7 +514,7 @@ image: /assets/suspension/cover.webp
             <mi>x</mi>
             <mo>+</mo>
             <mi>D</mi>
-            <mi>r</mi>
+            <mi>u</mi>
           </mrow>
         </math>
       </div>
@@ -667,418 +666,12 @@ image: /assets/suspension/cover.webp
         </math>
       </div>
     </div>
-    <p class="q-report-copy">Taking the Laplace transform of the force balances from rest gives two coupled equations with off-diagonal terms of −<i>h</i>. The four outputs share a fourth-order denominator, Δ.</p>
-    <div class="q-report-equation">
-      <div class="q-equation-formulas">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-          <mrow>
-            <mrow>
-              <mi>h</mi>
-              <mrow>
-                <mo stretchy="true">(</mo>
-                <mi>s</mi>
-                <mo stretchy="true">)</mo>
-              </mrow>
-            </mrow>
-            <mo>=</mo>
-            <mi>k</mi>
-            <mo>+</mo>
-            <mi>c</mi>
-            <mi>s</mi>
-          </mrow>
-        </math>
-        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" class="q-wide-math">
-          <mrow>
-            <mrow>
-              <mi>Δ</mi>
-              <mrow>
-                <mo stretchy="true">(</mo>
-                <mi>s</mi>
-                <mo stretchy="true">)</mo>
-              </mrow>
-            </mrow>
-            <mo>=</mo>
-            <mrow>
-              <mo stretchy="true">(</mo>
-              <msub>
-                <mi>m</mi>
-                <mi>s</mi>
-              </msub>
-              <msup>
-                <mi>s</mi>
-                <mn>2</mn>
-              </msup>
-              <mo>+</mo>
-              <mi>h</mi>
-              <mo stretchy="true">)</mo>
-            </mrow>
-            <mrow>
-              <mo stretchy="true">(</mo>
-              <msub>
-                <mi>m</mi>
-                <mi>u</mi>
-              </msub>
-              <msup>
-                <mi>s</mi>
-                <mn>2</mn>
-              </msup>
-              <mo>+</mo>
-              <mi>h</mi>
-              <mo>+</mo>
-              <msub>
-                <mi>k</mi>
-                <mi>t</mi>
-              </msub>
-              <mo stretchy="true">)</mo>
-            </mrow>
-            <mo>−</mo>
-            <msup>
-              <mi>h</mi>
-              <mn>2</mn>
-            </msup>
-          </mrow>
-        </math>
-        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" class="q-narrow-math">
-          <mrow>
-            <mtable columnalign="left">
-              <mtr>
-                <mtd>
-                  <mrow>
-                    <mrow>
-                      <mi>Δ</mi>
-                      <mrow>
-                        <mo stretchy="true">(</mo>
-                        <mi>s</mi>
-                        <mo stretchy="true">)</mo>
-                      </mrow>
-                    </mrow>
-                    <mo>=</mo>
-                    <mrow>
-                      <mo stretchy="true">(</mo>
-                      <msub>
-                        <mi>m</mi>
-                        <mi>s</mi>
-                      </msub>
-                      <msup>
-                        <mi>s</mi>
-                        <mn>2</mn>
-                      </msup>
-                      <mo>+</mo>
-                      <mi>h</mi>
-                      <mo stretchy="true">)</mo>
-                    </mrow>
-                  </mrow>
-                </mtd>
-              </mtr>
-              <mtr>
-                <mtd>
-                  <mrow>
-                    <mo>×</mo>
-                    <mrow>
-                      <mo stretchy="true">(</mo>
-                      <msub>
-                        <mi>m</mi>
-                        <mi>u</mi>
-                      </msub>
-                      <msup>
-                        <mi>s</mi>
-                        <mn>2</mn>
-                      </msup>
-                      <mo>+</mo>
-                      <mi>h</mi>
-                      <mo>+</mo>
-                      <msub>
-                        <mi>k</mi>
-                        <mi>t</mi>
-                      </msub>
-                      <mo stretchy="true">)</mo>
-                    </mrow>
-                    <mo>−</mo>
-                    <msup>
-                      <mi>h</mi>
-                      <mn>2</mn>
-                    </msup>
-                  </mrow>
-                </mtd>
-              </mtr>
-            </mtable>
-          </mrow>
-        </math>
-      </div>
-    </div>
-    <div class="q-report-equation" id="eq-5">
-      <div class="q-equation-formulas">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-          <mrow>
-            <mfrac>
-              <mrow>
-                <msub>
-                  <mi>Z</mi>
-                  <mi>s</mi>
-                </msub>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-              <mrow>
-                <mi>R</mi>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-            </mfrac>
-            <mo>=</mo>
-            <mfrac>
-              <mrow>
-                <msub>
-                  <mi>k</mi>
-                  <mi>t</mi>
-                </msub>
-                <mi>h</mi>
-              </mrow>
-              <mrow>
-                <mi>Δ</mi>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-            </mfrac>
-          </mrow>
-        </math>
-        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-          <mrow>
-            <mfrac>
-              <mrow>
-                <msub>
-                  <mi>Z</mi>
-                  <mi>u</mi>
-                </msub>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-              <mrow>
-                <mi>R</mi>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-            </mfrac>
-            <mo>=</mo>
-            <mfrac>
-              <mrow>
-                <msub>
-                  <mi>k</mi>
-                  <mi>t</mi>
-                </msub>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <msub>
-                    <mi>m</mi>
-                    <mi>s</mi>
-                  </msub>
-                  <msup>
-                    <mi>s</mi>
-                    <mn>2</mn>
-                  </msup>
-                  <mo>+</mo>
-                  <mi>h</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-              <mrow>
-                <mi>Δ</mi>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-            </mfrac>
-          </mrow>
-        </math>
-      </div>
-      <span class="q-equation-number">(5)</span>
-    </div>
-    <div class="q-report-equation">
-      <div class="q-equation-formulas">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-          <mrow>
-            <mfrac>
-              <mrow>
-                <msub>
-                  <mi>A</mi>
-                  <mi>s</mi>
-                </msub>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-              <mrow>
-                <mi>R</mi>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-            </mfrac>
-            <mo>=</mo>
-            <mfrac>
-              <mrow>
-                <msup>
-                  <mi>s</mi>
-                  <mn>2</mn>
-                </msup>
-                <msub>
-                  <mi>k</mi>
-                  <mi>t</mi>
-                </msub>
-                <mi>h</mi>
-              </mrow>
-              <mrow>
-                <mi>Δ</mi>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-            </mfrac>
-          </mrow>
-        </math>
-        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-          <mrow>
-            <mfrac>
-              <mrow>
-                <mi>Q</mi>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-              <mrow>
-                <mi>R</mi>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-            </mfrac>
-            <mo>=</mo>
-            <mfrac>
-              <mrow>
-                <msub>
-                  <mi>k</mi>
-                  <mi>t</mi>
-                </msub>
-                <msub>
-                  <mi>m</mi>
-                  <mi>s</mi>
-                </msub>
-                <msup>
-                  <mi>s</mi>
-                  <mn>2</mn>
-                </msup>
-              </mrow>
-              <mrow>
-                <mi>Δ</mi>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-            </mfrac>
-          </mrow>
-        </math>
-      </div>
-    </div>
-    <div class="q-report-equation">
-      <div class="q-equation-formulas">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-          <mrow>
-            <mfrac>
-              <mrow>
-                <mrow>
-                  <mi>Δ</mi>
-                  <msub>
-                    <mi>F</mi>
-                    <mi>t</mi>
-                  </msub>
-                </mrow>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-              <mrow>
-                <mi>R</mi>
-                <mrow>
-                  <mo stretchy="true">(</mo>
-                  <mi>s</mi>
-                  <mo stretchy="true">)</mo>
-                </mrow>
-              </mrow>
-            </mfrac>
-            <mo>=</mo>
-            <msub>
-              <mi>k</mi>
-              <mi>t</mi>
-            </msub>
-            <mrow>
-              <mo stretchy="true">(</mo>
-              <mn>1</mn>
-              <mo>−</mo>
-              <mfrac>
-                <mrow>
-                  <msub>
-                    <mi>Z</mi>
-                    <mi>u</mi>
-                  </msub>
-                  <mrow>
-                    <mo stretchy="true">(</mo>
-                    <mi>s</mi>
-                    <mo stretchy="true">)</mo>
-                  </mrow>
-                </mrow>
-                <mrow>
-                  <mi>R</mi>
-                  <mrow>
-                    <mo stretchy="true">(</mo>
-                    <mi>s</mi>
-                    <mo stretchy="true">)</mo>
-                  </mrow>
-                </mrow>
-              </mfrac>
-              <mo stretchy="true">)</mo>
-            </mrow>
-          </mrow>
-        </math>
-      </div>
-    </div>
-    <p class="q-report-copy">At steady state, a constant change in road height moves both masses by the same amount. The displacement gains are 1 at zero frequency, and acceleration, compression, and incremental tire load return to zero. The direct term in <i>D</i> gives the tire’s immediate response to a road-height change.</p>
   </section>
 
   <section class="q-section" id="air-spring">
-    <div class="q-section-title"><h2>3 Air spring and linearization</h2></div>
-    <p class="q-report-copy">The air case uses a sealed chamber and the same damper. Compression reduces volume at a constant effective area. The trapped gas follows a polytropic pressure-volume law <a class="q-inline-ref" href="#ref-4">[4]</a>.</p>
-    <div class="q-report-equation" id="eq-6">
+    <div class="q-section-title"><h2>3 Air Spring and Linearization</h2></div>
+    <p class="q-report-copy">We used a sealed air chamber with constant effective area and kept the same damper. We assumed a polytropic exponent n = 1.30 between isothermal (1) and adiabatic (about 1.4) compression <a class="q-inline-ref" href="#ref-4">[4]</a>.</p>
+    <div class="q-report-equation" id="eq-5">
       <div class="q-equation-formulas">
         <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
           <mrow>
@@ -1142,9 +735,9 @@ image: /assets/suspension/cover.webp
           </mrow>
         </math>
       </div>
-      <span class="q-equation-number">(6)</span>
+      <span class="q-equation-number">(5)</span>
     </div>
-    <p class="q-report-copy">The gas law uses absolute pressure. The lift uses gauge pressure, so the ride-height pressure balances the body weight. Subtracting this static lift gives the incremental force in the air model.</p>
+    <p class="q-report-copy">The gas law uses absolute pressure, while the force produced by the air spring depends on gauge pressure. At static equilibrium, the air spring must support the weight of the car body (m<sub>s</sub>g). We subtract this initial force to determine the change in spring force used in Equation (2).</p>
     <div class="q-report-equation">
       <div class="q-equation-formulas">
         <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
@@ -1251,8 +844,81 @@ image: /assets/suspension/cover.webp
         </math>
       </div>
     </div>
-    <p class="q-report-copy">We used a first-order Taylor expansion at ride height, where the incremental spring force is zero <a class="q-inline-ref" href="#ref-5">[5]</a>. The tangent slope replaces the coil rate in the linear state matrices and transfer functions.</p>
-    <div class="q-report-equation" id="eq-7">
+    <p class="q-report-copy">We linearized the air spring at its equilibrium position (q = 0) using a first-order Taylor expansion <a class="q-inline-ref" href="#ref-5">[5]</a>. The slope of the force-displacement curve at this point gives us the equivalent air spring stiffness, which replaces k in our state-space model.</p>
+    <div class="q-report-equation">
+      <div class="q-equation-formulas">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+          <mrow>
+            <mrow>
+              <msub>
+                <mi>F</mi>
+                <mi>a</mi>
+              </msub>
+              <mrow>
+                <mo stretchy="true">(</mo>
+                <mi>q</mi>
+                <mo stretchy="true">)</mo>
+              </mrow>
+            </mrow>
+            <mo>≈</mo>
+            <mrow>
+              <msub>
+                <mi>F</mi>
+                <mi>a</mi>
+              </msub>
+              <mrow>
+                <mo stretchy="true">(</mo>
+                <mn>0</mn>
+                <mo stretchy="true">)</mo>
+              </mrow>
+            </mrow>
+            <mo>+</mo>
+            <msub>
+              <mrow>
+                <mfrac>
+                  <mrow>
+                    <mi mathvariant="normal">d</mi>
+                    <msub>
+                      <mi>F</mi>
+                      <mi>a</mi>
+                    </msub>
+                  </mrow>
+                  <mrow>
+                    <mi mathvariant="normal">d</mi>
+                    <mi>q</mi>
+                  </mrow>
+                </mfrac>
+                <mo stretchy="true" fence="true">|</mo>
+              </mrow>
+              <mrow>
+                <mi>q</mi>
+                <mo>=</mo>
+                <mn>0</mn>
+              </mrow>
+            </msub>
+            <mi>q</mi>
+          </mrow>
+        </math>
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+          <mrow>
+            <mrow>
+              <msub>
+                <mi>F</mi>
+                <mi>a</mi>
+              </msub>
+              <mrow>
+                <mo stretchy="true">(</mo>
+                <mn>0</mn>
+                <mo stretchy="true">)</mo>
+              </mrow>
+            </mrow>
+            <mo>=</mo>
+            <mn>0</mn>
+          </mrow>
+        </math>
+      </div>
+    </div>
+    <div class="q-report-equation" id="eq-6">
       <div class="q-equation-formulas">
         <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
           <mrow>
@@ -1341,16 +1007,16 @@ image: /assets/suspension/cover.webp
           </mrow>
         </math>
       </div>
-      <span class="q-equation-number">(7)</span>
+      <span class="q-equation-number">(6)</span>
     </div>
     <figure class="q-report-table-figure" id="table-2">
       <figcaption id="table-2-caption">Table 2. Air chamber and environment assumptions</figcaption>
-      <div class="q-report-table-box" role="region" aria-labelledby="table-2-caption" tabindex="0">
+      <div class="q-report-table-box" role="region" tabindex="0" aria-labelledby="table-2-caption">
         <table class="q-report-table q-wide-table" aria-labelledby="table-2-caption">
           <thead>
             <tr>
-              <th scope="col">Effective area Aₑ</th>
-              <th scope="col">Ride-height volume V₀</th>
+              <th scope="col">Effective area A<sub>e</sub></th>
+              <th scope="col">Ride-height volume V<sub>0</sub></th>
               <th scope="col">Exponent n</th>
               <th scope="col">Atmospheric pressure</th>
             </tr>
@@ -1362,18 +1028,73 @@ image: /assets/suspension/cover.webp
       </div>
     </figure>
     <figure class="q-figure q-report-figure" id="fig-2">
-      <a href="{{ car }}/spring-forces.webp" aria-label="Open Figure 2 at full size"><img loading="lazy" src="{{ car }}/spring-forces.webp" width="1666" height="651" alt="Incremental spring force against compression for the coil, nonlinear air, and linearized air. The nonlinear air force steepens in compression."></a>
-      <figcaption><strong>Figure 2.</strong> The air force curves upward as the chamber compresses. Its tangent at zero compression gives the small-motion rate.</figcaption>
+      <a href="{{ car }}/spring-forces.webp" aria-label="Open Figure 2 at full size"><img loading="lazy" src="{{ car }}/spring-forces.webp" width="1666" height="651" alt="Force versus compression for the coil spring, nonlinear air spring, and air spring tangent at ride height."></a>
+      <figcaption><strong>Figure 2.</strong> Incremental spring force. The curve steepens in compression as the air chamber volume decreases.</figcaption>
     </figure>
-    <p class="q-report-copy">At the same static pressure, a larger air chamber lowers the tangent rate. The nonlinear force stiffens as the chamber compresses.</p>
+    <p class="q-report-copy">As shown in <a href="#fig-2">Fig. 2</a>, the air spring becomes stiffer as it is compressed, meaning the linear approximation is most accurate near equilibrium. Increasing the volume of the air chamber decreases the spring stiffness at equilibrium.</p>
   </section>
 
   <section class="q-section" id="frequency">
-    <div class="q-section-title"><h2>4 Frequency response</h2></div>
-    <p class="q-report-copy">The eigenvalues of <i>A</i> give two stable modes. The magnitude of each pole’s imaginary part divided by 2π gives the damped frequency. The negative real part divided by the pole magnitude gives the damping ratio. In the wheel-hop mode the wheel moves about 17 times as far as the body.</p>
+    <div class="q-section-title"><h2>4 Frequency Response</h2></div>
+    <p class="q-report-copy">The eigenvalues of A give two stable modes for each suspension. Damped frequency comes from the imaginary part of each pole λ, and the damping ratio is its negative real part divided by its magnitude (<a href="#table-3">Table 3</a>).</p>
+    <div class="q-report-equation">
+      <div class="q-equation-formulas">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+          <mrow>
+            <msub>
+              <mi>f</mi>
+              <mi>d</mi>
+            </msub>
+            <mo>=</mo>
+            <mfrac>
+              <mrow>
+                <mo stretchy="true">|</mo>
+                <mrow>
+                  <mi mathvariant="normal">Im</mi>
+                  <mrow>
+                    <mo stretchy="true">(</mo>
+                    <mi>λ</mi>
+                    <mo stretchy="true">)</mo>
+                  </mrow>
+                </mrow>
+                <mo stretchy="true">|</mo>
+              </mrow>
+              <mrow>
+                <mn>2</mn>
+                <mi>π</mi>
+              </mrow>
+            </mfrac>
+          </mrow>
+        </math>
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+          <mrow>
+            <mi>ζ</mi>
+            <mo>=</mo>
+            <mfrac>
+              <mrow>
+                <mo>−</mo>
+                <mrow>
+                  <mi mathvariant="normal">Re</mi>
+                  <mrow>
+                    <mo stretchy="true">(</mo>
+                    <mi>λ</mi>
+                    <mo stretchy="true">)</mo>
+                  </mrow>
+                </mrow>
+              </mrow>
+              <mrow>
+                <mo stretchy="true">|</mo>
+                <mi>λ</mi>
+                <mo stretchy="true">|</mo>
+              </mrow>
+            </mfrac>
+          </mrow>
+        </math>
+      </div>
+    </div>
     <figure class="q-report-table-figure" id="table-3">
       <figcaption id="table-3-caption">Table 3. Poles, damped frequencies, and modal damping ratios</figcaption>
-      <div class="q-report-table-box" role="region" aria-labelledby="table-3-caption" tabindex="0">
+      <div class="q-report-table-box" role="region" tabindex="0" aria-labelledby="table-3-caption">
         <table class="q-report-table q-wide-table" aria-labelledby="table-3-caption">
           <thead>
             <tr>
@@ -1393,45 +1114,24 @@ image: /assets/suspension/cover.webp
         </table>
       </div>
     </figure>
-    <p class="q-report-copy">We evaluated the body transfer function at <i>s</i> = jω and plotted its magnitude and phase <a class="q-inline-ref" href="#ref-6">[6]</a>. Linearized air moved the body peak from 1.09 to 0.92&nbsp;Hz and lowered it from 8.85 to 7.45&nbsp;dB.</p>
+    <p class="q-report-copy">We used our state-space model to analyze how both suspension systems respond to sinusoidal road inputs. The Bode plots show how the amplitude and phase of the car body&#x27;s response change with input frequency <a class="q-inline-ref" href="#ref-6">[6]</a>. As shown in <a href="#fig-3">Fig. 3</a>, the air spring reduced the peak response from 8.85 dB to 7.45 dB and shifted the peak frequency from 1.09 Hz to 0.92 Hz.</p>
     <figure class="q-figure q-report-figure" id="fig-3">
-      <a href="{{ car }}/frequency.webp" aria-label="Open Figure 3 at full size"><img loading="lazy" src="{{ car }}/frequency.webp" width="1666" height="918" alt="Bode magnitude and phase for body displacement divided by road height. The air model’s first peak is lower and occurs at a lower frequency."></a>
-      <figcaption><strong>Figure 3.</strong> Road-to-body displacement Bode plots at the baseline spring and damping settings.</figcaption>
+      <a href="{{ car }}/frequency.webp" aria-label="Open Figure 3 at full size"><img loading="lazy" src="{{ car }}/frequency.webp" width="1666" height="918" alt="Magnitude and phase of the coil and linearized air body displacement divided by road height. The first air peak is lower and occurs at a lower frequency."></a>
+      <figcaption><strong>Figure 3.</strong> Bode plots of body displacement relative to road height.</figcaption>
     </figure>
-    <figure class="q-report-table-figure" id="table-4">
-      <figcaption id="table-4-caption">Table 4. Steady-state amplitudes on a 5 mm sinusoidal road</figcaption>
-      <div class="q-report-table-box" role="region" aria-labelledby="table-4-caption" tabindex="0">
-        <table class="q-report-table q-wide-table" aria-labelledby="table-4-caption">
-          <thead>
-            <tr>
-              <th scope="col">Frequency (Hz)</th>
-              <th scope="col">Coil body (mm)</th>
-              <th scope="col">Air body (mm)</th>
-              <th scope="col">Tire-load amplitude (kN)<small>Coil / air</small></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">0.9</th><td>11.06</td><td>11.75</td><td>0.12 / 0.12</td></tr>
-            <tr><th scope="row">1.1</th><td>13.83</td><td>9.35</td><td>0.21 / 0.14</td></tr>
-            <tr><th scope="row">9</th><td>1.00</td><td>0.99</td><td>3.02 / 3.15</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </figure>
-    <p class="q-report-copy">Air has more body motion at 0.9&nbsp;Hz, near its own body resonance, and less at 1.1&nbsp;Hz, near the coil resonance. Near wheel hop at 9&nbsp;Hz, the body moves about 1&nbsp;mm while the tire-load amplitude reaches about 3&nbsp;kN.</p>
     <div class="q-embedded-lab" id="frequency-explorer">
       <h3>Explore the frequency response</h3>
-      <p class="q-report-copy">Choose a road frequency for the 5&nbsp;mm wave. The explorer uses the current spring and damper settings from the bump simulator.</p>
+      <p class="q-report-copy">Move through the report’s body-bounce peaks and wheel-hop region with a 5&nbsp;mm sinusoidal road input. The explorer uses the spring and damping settings from the bump simulator.</p>
       <noscript><p>Enable JavaScript to change the frequency. The baseline results are shown above.</p></noscript>
       <div class="q-lab" data-spectrum hidden>
         <div class="q-frequency-controls">
-          <label for="q-frequency">Road frequency <output for="q-frequency" data-frequency-value>1.10 Hz</output>
-            <input type="range" id="q-frequency" data-frequency min="0.5" max="14" value="1.10" step="0.05">
+          <label for="q-frequency">Road frequency <output for="q-frequency" data-frequency-value>1.09 Hz</output>
+            <input type="range" id="q-frequency" data-frequency min="0.5" max="14" value="1.09" step="0.01">
           </label>
           <div class="q-frequency-jumps" aria-label="Jump to a test frequency">
-            <button class="q-button" type="button" data-jump="0.90">0.90 Hz</button>
-            <button class="q-button" type="button" data-jump="1.10">1.10 Hz</button>
-            <button class="q-button" type="button" data-jump="9.00">9.00 Hz</button>
+            <button class="q-button" type="button" data-jump="0.92">0.92 Hz</button>
+            <button class="q-button" type="button" data-jump="1.09">1.09 Hz</button>
+            <button class="q-button" type="button" data-jump="9.16">9.16 Hz</button>
           </div>
         </div>
         <div class="q-spectrum-grid">
@@ -1455,9 +1155,9 @@ image: /assets/suspension/cover.webp
   </section>
 
   <section class="q-section" id="bump-response">
-    <div class="q-section-title"><h2>5 Road bump response</h2></div>
-    <p class="q-report-copy">Both cars started at rest and crossed a 50&nbsp;mm raised-cosine bump in 0.20&nbsp;s. We integrated the four states through 6&nbsp;s using fourth-order Runge–Kutta with a 0.5&nbsp;ms step. The air model uses the nonlinear pressure law for this test.</p>
-    <div class="q-report-equation" id="eq-8">
+    <div class="q-section-title"><h2>5 Road Bump Response</h2></div>
+    <p class="q-report-copy">Both suspension systems started at rest and traveled over a 50 mm raised-cosine bump in 0.20 seconds. We used Python to solve the equations of motion with a 0.5 ms time step. For the air suspension, we used the nonlinear spring force derived in Section 3.</p>
+    <div class="q-report-equation" id="eq-7">
       <div class="q-equation-formulas">
         <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
           <mrow>
@@ -1508,17 +1208,17 @@ image: /assets/suspension/cover.webp
           </mrow>
         </math>
       </div>
-      <span class="q-equation-number">(8)</span>
+      <span class="q-equation-number">(7)</span>
     </div>
-    <p class="q-report-copy">Peaks use absolute magnitudes. RMS acceleration uses the first 2&nbsp;s. Settling starts at bump exit and ends when the body stays within ±2% of its own peak displacement from equilibrium. Tire load includes the 3.532&nbsp;kN static load.</p>
+    <p class="q-report-copy">We calculated the root mean square (RMS) of the body acceleration over the first 2 seconds. We measured settling time from when the car left the bump until the body displacement remained within ±2% of its peak displacement relative to equilibrium. The total tire load accounts for both the static load and the change in tire force.</p>
     <figure class="q-figure q-report-figure" id="fig-4">
-      <a href="{{ car }}/bump-response.webp" aria-label="Open Figure 4 at full size"><img loading="lazy" src="{{ car }}/bump-response.webp" width="1666" height="918" alt="Four time-response plots compare body displacement, body acceleration, suspension compression, and total tire load for coil and nonlinear air."></a>
-      <figcaption><strong>Figure 4.</strong> Baseline bump responses. Shading marks the 0.20&nbsp;s input. The right-hand plots zoom in on the first 0.8&nbsp;s.</figcaption>
+      <a href="{{ car }}/bump-response.webp" aria-label="Open Figure 4 at full size"><img loading="lazy" src="{{ car }}/bump-response.webp" width="1666" height="918" alt="Four plots compare body motion, body acceleration, suspension compression, and total tire load for the coil and nonlinear air springs."></a>
+      <figcaption><strong>Figure 4.</strong> Responses to the baseline bump. Shading marks the 0.20 s road input. Right-hand plots show the first 0.8 s.</figcaption>
     </figure>
-    <figure class="q-report-table-figure" id="table-5">
-      <figcaption id="table-5-caption">Table 5. Comparison on the 50 mm bump at the baseline settings</figcaption>
+    <figure class="q-report-table-figure" id="table-4">
+      <figcaption id="table-4-caption">Table 4. Comparison on the 50 mm bump at the baseline settings</figcaption>
       <div class="q-report-table-box">
-        <table class="q-report-table q-baseline-table" aria-labelledby="table-5-caption">
+        <table class="q-report-table q-baseline-table" aria-labelledby="table-4-caption">
           <thead>
             <tr>
               <th scope="col">Metric</th>
@@ -1537,38 +1237,36 @@ image: /assets/suspension/cover.webp
         </table>
       </div>
     </figure>
-    <p class="q-report-copy">The air spring reduced RMS acceleration by 9.3% and used 1.27&nbsp;mm more suspension travel. It also reduced the minimum tire load by 0.151&nbsp;kN. Both cars retained positive tire load for this run.</p>
+    <p class="q-report-copy">The air spring reduced RMS body acceleration by 9.3% and settled 0.42 seconds faster, which suggests better ride comfort. However, the air spring had 1.27 mm more suspension travel, while the coil spring maintained a higher minimum tire load, suggesting better road contact.</p>
     <div class="q-embedded-lab" id="simulator">
       <h3>Run the bump simulation</h3>
-      <p class="q-report-copy">Change the road input, damping, coil rate, or air volume. Use the same settings for the report’s baseline, or match the coil and air tangent rates to isolate the nonlinear effect.</p>
+      <p class="q-report-copy">Run the report’s 50&nbsp;mm bump or change the spring and damper settings. Select linear air to compare it with the nonlinear model at the report’s 25 and 65&nbsp;mm bump heights.</p>
       <noscript><p>Enable JavaScript to change the settings or export a trace. The baseline results are shown above.</p></noscript>
       <div class="q-lab" data-lab hidden>
         <div class="q-case-row">
-          <label for="q-case">Test case
+          <label for="q-case">Preset
             <select id="q-case" data-case>
               <option value="baseline" selected>Baseline bump</option>
               <option value="soft">Softer air spring</option>
               <option value="damped">More damping</option>
-              <option value="large">Larger bump</option>
               <option value="custom" disabled>Custom settings</option>
             </select>
           </label>
         </div>
         <div class="q-controls">
           <label for="q-height">Bump height <output for="q-height" data-value="height">50 mm</output>
-            <input type="range" id="q-height" data-option="height" min="10" max="85" value="50" step="1">
+            <input type="range" id="q-height" data-option="height" min="25" max="65" value="50" step="1">
           </label>
-          <label for="q-duration">Crossing time <output for="q-duration" data-value="duration">0.20 s</output>
-            <input type="range" id="q-duration" data-option="duration" min="0.12" max="0.55" value="0.20" step="0.01">
-          </label>
+          <input type="number" id="q-duration" data-option="duration" value="0.20" hidden>
+          <output for="q-duration" data-value="duration" hidden></output>
           <label for="q-damping">Damping <output for="q-damping" data-value="damping">1,000 N·s/m</output>
-            <input type="range" id="q-damping" data-option="damping" min="600" max="2200" value="1000" step="10">
+            <input type="range" id="q-damping" data-option="damping" min="650" max="1600" value="1000" step="10">
           </label>
           <label for="q-coil">Coil rate <output for="q-coil" data-value="coilRate">16.00 kN/m</output>
             <input type="range" id="q-coil" data-option="coilRate" min="12" max="20" value="16" step="0.25">
           </label>
           <label for="q-volume">Air volume <output for="q-volume" data-value="volume">7.50 L</output>
-            <input type="range" id="q-volume" data-option="volume" min="4.2" max="12" value="7.5" step="any">
+            <input type="range" id="q-volume" data-option="volume" min="4.2" max="10" value="7.5" step="any">
           </label>
         </div>
         <div class="q-tools">
@@ -1637,41 +1335,40 @@ image: /assets/suspension/cover.webp
   </section>
 
   <section class="q-section" id="results">
-    <div class="q-section-title"><h2>6 Parameter effects and conclusions</h2></div>
-    <p class="q-report-copy">We changed one parameter at a time and kept the same baseline bump. For each air chamber volume, the static lift stayed the same. The rates in Table 6 describe the slope at ride height, and the results use the nonlinear air force.</p>
-    <figure class="q-report-table-figure" id="table-6">
-      <figcaption id="table-6-caption">Table 6. Effect of spring rate at 1,000 N·s/m</figcaption>
-      <div class="q-report-table-box" role="region" aria-labelledby="table-6-caption" tabindex="0">
-        <table class="q-report-table q-wide-table" aria-labelledby="table-6-caption">
+    <div class="q-section-title"><h2>6 Parameter Effects and Conclusions</h2></div>
+    <p class="q-report-copy">We changed one parameter at a time while keeping the road input the same. For the air suspension, we kept the static supporting force constant while changing the chamber volume. <a href="#table-5">Table 5</a> shows the corresponding air spring stiffness at equilibrium.</p>
+    <figure class="q-report-table-figure" id="table-5">
+      <figcaption id="table-5-caption">Table 5. Effect of spring rate at 1,000 N·s/m</figcaption>
+      <div class="q-report-table-box" role="region" tabindex="0" aria-labelledby="table-5-caption">
+        <table class="q-report-table q-wide-table" aria-labelledby="table-5-caption">
           <thead>
             <tr>
               <th scope="col">Spring setting</th>
               <th scope="col">Rate (kN/m)</th>
-              <th scope="col">RMS aₛ (m/s²)</th>
+              <th scope="col">RMS a<sub>s</sub> (m/s²)</th>
               <th scope="col">Peak travel (mm)</th>
-              <th scope="col">Min. load (kN)</th>
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Coil</th><td>12.00</td><td>1.005</td><td>51.4</td><td>0.897</td></tr>
-            <tr><th scope="row">Coil</th><td>16.00</td><td>1.113</td><td>49.9</td><td>1.116</td></tr>
-            <tr><th scope="row">Coil</th><td>20.00</td><td>1.252</td><td>48.4</td><td>1.321</td></tr>
-            <tr><th scope="row">Air, 5 L</th><td>17.41</td><td>1.198</td><td>48.5</td><td>1.379</td></tr>
-            <tr><th scope="row">Air, 7.5 L</th><td>11.60</td><td>1.009</td><td>51.2</td><td>0.965</td></tr>
-            <tr><th scope="row">Air, 10 L</th><td>8.70</td><td>0.948</td><td>52.5</td><td>0.759</td></tr>
+            <tr><th scope="row">Coil</th><td>12.00</td><td>1.005</td><td>51.4</td></tr>
+            <tr><th scope="row">Coil</th><td>16.00</td><td>1.113</td><td>49.9</td></tr>
+            <tr><th scope="row">Coil</th><td>20.00</td><td>1.252</td><td>48.4</td></tr>
+            <tr><th scope="row">Air, 5 L</th><td>17.41</td><td>1.198</td><td>48.5</td></tr>
+            <tr><th scope="row">Air, 7.5 L</th><td>11.60</td><td>1.009</td><td>51.2</td></tr>
+            <tr><th scope="row">Air, 10 L</th><td>8.70</td><td>0.948</td><td>52.5</td></tr>
           </tbody>
         </table>
       </div>
     </figure>
-    <p class="q-report-copy">A softer coil or a larger air chamber reduced RMS acceleration, allowed more travel, and lowered minimum tire load.</p>
-    <figure class="q-report-table-figure" id="table-7">
-      <figcaption id="table-7-caption">Table 7. Effect of damping at the baseline spring settings</figcaption>
-      <div class="q-report-table-box" role="region" aria-labelledby="table-7-caption" tabindex="0">
-        <table class="q-report-table q-wide-table" aria-labelledby="table-7-caption">
+    <p class="q-report-copy">As shown in <a href="#table-5">Table 5</a>, decreasing the coil spring stiffness or increasing the air chamber volume reduced RMS body acceleration but increased suspension travel.</p>
+    <figure class="q-report-table-figure" id="table-6">
+      <figcaption id="table-6-caption">Table 6. Effect of damping at the baseline spring settings</figcaption>
+      <div class="q-report-table-box" role="region" tabindex="0" aria-labelledby="table-6-caption">
+        <table class="q-report-table q-wide-table" aria-labelledby="table-6-caption">
           <thead>
             <tr>
               <th scope="col">c (N·s/m)</th>
-              <th scope="col">RMS aₛ (m/s²)<small>Coil / air</small></th>
+              <th scope="col">RMS a<sub>s</sub> (m/s²)<small>Coil / air</small></th>
               <th scope="col">Peak travel (mm)<small>Coil / air</small></th>
               <th scope="col">Settling (s)<small>Coil / air</small></th>
             </tr>
@@ -1684,12 +1381,12 @@ image: /assets/suspension/cover.webp
         </table>
       </div>
     </figure>
-    <p class="q-report-copy">More damping shortened settling and reduced peak travel in both models. It also raised RMS acceleration as the damper transmitted more of the wheel’s fast motion to the body.</p>
-    <h3 class="q-report-subheading">Matched spring rate and model checks</h3>
-    <p class="q-report-copy">At 5.439&nbsp;L the air tangent matches the 16.00&nbsp;kN/m coil rate and the linear traces coincide. With the nonlinear gas law at that volume, peak body motion is 31.23&nbsp;mm for air and 28.50&nbsp;mm for the coil.</p>
-    <p class="q-report-copy">We checked the transfer functions against the state-space response. Halving the time step changed each baseline metric by less than 0.1%. The maximum body-displacement error of the air linearization grew from 4.5% of the nonlinear peak on a 25&nbsp;mm bump to 11.8% on a 65&nbsp;mm bump. On an 80&nbsp;mm bump, the predicted tire load dropped below zero and the continuous-contact assumption broke down.</p>
+    <p class="q-report-copy">As shown in <a href="#table-6">Table 6</a>, increasing damping reduced settling time and peak suspension travel but increased RMS body acceleration in both suspension systems.</p>
+    <h3 class="q-report-subheading">Matched Spring Rate</h3>
+    <p class="q-report-copy">When we set both springs to the same stiffness of 16.00 kN/m at equilibrium, the linear models gave identical bump responses.</p>
+    <p class="q-report-copy">We also compared the linear and nonlinear air spring models using different bump heights. The maximum difference in body displacement was 4.5% of the nonlinear peak displacement for a 25 mm bump and 11.8% for a 65 mm bump. This shows that the linear approximation becomes less accurate as the bump height increases.</p>
     <h3 class="q-report-subheading">Conclusion</h3>
-    <p class="q-report-copy">The 7.50&nbsp;L air setup reduced body acceleration on the baseline bump. The coil kept more load on the tire and used less travel. Road frequency, spring rate, and damping changed that tradeoff. The results cover vertical motion of one corner with a sealed, constant-area air chamber and a linear tire and damper.</p>
+    <p class="q-report-copy">For the baseline bump, the air spring reduced body acceleration and settling time, while the coil spring required less suspension travel and maintained a higher minimum tire load. By varying spring stiffness and damping, we found that improving ride comfort can come at the cost of increased suspension travel. One advantage of air suspension is that its stiffness can be adjusted to better accommodate changes in vehicle load <a class="q-inline-ref" href="#ref-4">[4]</a>.</p>
   </section>
 
   <section class="q-section" id="reproduce">
